@@ -1,0 +1,93 @@
+# Sprint Sentinel — Forge manifest scaffold (night 1: verify against
+# current Forge rovo:mcp docs before first deploy).
+modules:
+  rovo:mcp:
+    - key: sprint-sentinel-mcp
+      name: Sprint Sentinel
+      tools:
+        - audit-sprint
+        - find-blocker-chains
+        - standup-brief
+        - handoff-pack
+  action:
+    - key: audit-sprint
+      name: Audit sprint risk
+      description: Score every active issue 0-100 for sprint risk with reasons.
+      actionVerb: GET
+      function: auditSprintFn
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key, for example PROJ.
+    - key: find-blocker-chains
+      name: Find blocker chains
+      description: Longest blocker chain and the root issue unlocking the most work.
+      actionVerb: GET
+      function: blockerChainsFn
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key, for example PROJ.
+    - key: standup-brief
+      name: Standup brief
+      description: Daily brief - completed, moving, stuck, decisions needed.
+      actionVerb: GET
+      function: standupBriefFn
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key, for example PROJ.
+    - key: handoff-pack
+      name: Handoff pack
+      description: Everything the next owner of one issue needs, with risk score.
+      actionVerb: GET
+      function: handoffPackFn
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key, for example PROJ-123.
+  jira:issuePanel:
+    - key: sentinel-risk-panel
+      title: Sprint Sentinel risk
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      resource: panel
+      resolver:
+        function: panelResolver
+  function:
+    - key: auditSprintFn
+      handler: index.auditSprint
+    - key: blockerChainsFn
+      handler: index.findBlockerChains
+    - key: standupBriefFn
+      handler: index.standupBrief
+    - key: handoffPackFn
+      handler: index.handoffPack
+    - key: panelResolver
+      handler: index.panel
+resources:
+  - key: panel
+    path: static/panel
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/REPLACE-AFTER-FORGE-CREATE
+  rovo:
+    tag: sentinel
+    description: Deterministic sprint-risk radar for Jira, exposed to agents via MCP.
+    keywords:
+      - sprint-risk
+      - blockers
+      - standup
+permissions:
+  scopes:
+    - read:jira-work

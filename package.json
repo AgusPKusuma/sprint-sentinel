@@ -1,0 +1,1 @@
+{"description":"Sprint Sentinel — deterministic sprint-risk radar for AI agents (Forge + Atlassian MCP)","engines":{"node":">=20"},"name":"sprint-sentinel","private":true,"scripts":{"demo":"node src/cli.js","test":"node --test"},"type":"module","version":"0.1.0"}
